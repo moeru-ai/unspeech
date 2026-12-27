@@ -1,3 +1,4 @@
+export * from './speech'
 export * from './voice'
 
 export interface UnSpeechOptions {

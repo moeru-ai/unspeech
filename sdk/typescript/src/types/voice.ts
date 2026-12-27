@@ -1,4 +1,12 @@
-import type { CommonRequestOptions } from '@xsai/shared'
+import type { StringFetch } from '../utils/http'
+
+export interface UnspeechRequestOptions {
+  abortSignal?: AbortSignal
+  apiKey?: string
+  baseURL: string | URL
+  fetch?: StringFetch | typeof globalThis.fetch
+  headers?: Headers | Record<string, string | undefined>
+}
 
 export interface Voice {
   compatible_models: string[]
@@ -33,9 +41,9 @@ export interface VoiceLanguage {
 }
 
 export interface VoiceProvider {
-  voice: () => Omit<CommonRequestOptions, 'model'> & { query?: string }
+  voice: () => UnspeechRequestOptions & { query?: string }
 }
 
 export interface VoiceProviderWithExtraOptions<T = undefined> {
-  voice: (options?: T) => Omit<CommonRequestOptions, 'model'> & Partial<T> & { query?: string }
+  voice: (options?: T) => UnspeechRequestOptions & Partial<T> & { extraBody?: Record<string, unknown>, query?: string }
 }

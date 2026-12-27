@@ -1,17 +1,24 @@
-import type { CommonRequestOptions, WithUnknown } from '@xsai/shared'
+import type { StringFetch } from './http'
 
-import { requestBody, requestHeaders, requestURL } from '@xsai/shared'
+import { requestBody, requestHeaders, requestURL } from './http'
 
-type StringFetch = (input: string, init: RequestInit) => Promise<Response>
-
-export interface GenerateSpeechResponseOptions extends Omit<CommonRequestOptions, 'fetch'> {
+export interface GenerateSpeechResponseOptions {
+  abortSignal?: AbortSignal
+  apiKey?: string
+  /** @example `https://api.openai.com/v1/` */
+  baseURL: string | URL
   fetch?: StringFetch | typeof globalThis.fetch
+  /** @default `undefined` */
+  headers?: Headers | Record<string, string | undefined>
+  /** @example `gpt-4o` */
+  model: string
   input: string
   /** @default `mp3` */
   responseFormat?: 'aac' | 'flac' | 'mp3' | 'opus' | 'pcm' | 'wav' | string
   /** @default `1.0` */
   speed?: number
   voice: string
+  [key: string]: unknown
 }
 
 export interface GenerateSpeechResponseResult {
@@ -80,14 +87,14 @@ export class UnSpeechAPIError extends Error {
  * - The generated audio bytes, the `content-type` header when present, and
  *   the original `Response`.
  */
-export async function generateSpeechResponse(options: WithUnknown<GenerateSpeechResponseOptions>): Promise<GenerateSpeechResponseResult> {
+export async function generateSpeechResponse(options: GenerateSpeechResponseOptions): Promise<GenerateSpeechResponseResult> {
   const body = requestBody(options)
   const fetchImpl = options.fetch ?? globalThis.fetch
   const response = await fetchImpl(requestURL('audio/speech', options.baseURL).toString(), {
     body,
     headers: requestHeaders({
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers instanceof Headers ? Object.fromEntries(options.headers.entries()) : options.headers),
     }, options.apiKey),
     method: 'POST',
     signal: options.abortSignal,

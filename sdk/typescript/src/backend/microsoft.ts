@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 export type MicrosoftRegions
   = | 'australiaeast'
@@ -280,7 +279,7 @@ export function createUnMicrosoft(apiKey: string, baseURL = 'http://localhost:59
     'microsoft/v1',
     UnMicrosoftOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -288,28 +287,27 @@ export function createUnMicrosoft(apiKey: string, baseURL = 'http://localhost:59
     }),
   }
 
-  const voiceProvider: VoiceProviderWithExtraOptions<
-    UnMicrosoftOptions
-  > = {
+  const voiceProvider: VoiceProviderWithExtraOptions<UnMicrosoftOptions> = {
     voice: (options) => {
-      if (baseURL.endsWith('v1/')) {
-        baseURL = baseURL.slice(0, -3)
+      let adjustedBaseURL = baseURL
+      if (adjustedBaseURL.endsWith('v1/')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -3)
       }
-      else if (baseURL.endsWith('v1')) {
-        baseURL = baseURL.slice(0, -2)
+      else if (adjustedBaseURL.endsWith('v1')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -2)
       }
 
       return {
         query: `region=${options?.region}&provider=microsoft`,
         ...(options ? toUnSpeechOptions(options) : {}),
         apiKey,
-        baseURL,
+        baseURL: adjustedBaseURL,
       }
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

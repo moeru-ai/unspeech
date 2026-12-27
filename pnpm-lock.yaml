@@ -41,12 +41,12 @@ importers:
 
   sdk/typescript:
     dependencies:
-      '@xsai-ext/providers':
-        specifier: ^0.4.0
-        version: 0.4.0
+      '@xsai/audio':
+        specifier: ^1.0.0-beta.15
+        version: 1.0.0-beta.15
       '@xsai/shared':
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^1.0.0-beta.15
+        version: 1.0.0-beta.15
 
 packages:
 
@@ -506,48 +506,56 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-gnu@1.0.0-beta.58':
     resolution: {integrity: sha512-N78vmZzP6zG967Ohr+MasCjmKtis0geZ1SOVmxrA0/bklTQSzH5kHEjW5Qn+i1taFno6GEre1E40v0wuWsNOQw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-musl@1.0.0-beta.52':
     resolution: {integrity: sha512-ENLmSQCWqSA/+YN45V2FqTIemg7QspaiTjlm327eUAMeOLdqmSOVVyrQexJGNTQ5M8sDYCgVAig2Kk01Ggmqaw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-arm64-musl@1.0.0-beta.58':
     resolution: {integrity: sha512-l+p4QVtG72C7wI2SIkNQw/KQtSjuYwS3rV6AKcWrRBF62ClsFUcif5vLaZIEbPrCXu5OFRXigXFJnxYsVVZqdQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-x64-gnu@1.0.0-beta.52':
     resolution: {integrity: sha512-klahlb2EIFltSUubn/VLjuc3qxp1E7th8ukayPfdkcKvvYcQ5rJztgx8JsJSuAKVzKtNTqUGOhy4On71BuyV8g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-gnu@1.0.0-beta.58':
     resolution: {integrity: sha512-urzJX0HrXxIh0FfxwWRjfPCMeInU9qsImLQxHBgLp5ivji1EEUnOfux8KxPPnRQthJyneBrN2LeqUix9DYrNaQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-musl@1.0.0-beta.52':
     resolution: {integrity: sha512-UuA+JqQIgqtkgGN2c/AQ5wi8M6mJHrahz/wciENPTeI6zEIbbLGoth5XN+sQe2pJDejEVofN9aOAp0kaazwnVg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-x64-musl@1.0.0-beta.58':
     resolution: {integrity: sha512-7ijfVK3GISnXIwq/1FZo+KyAUJjL3kWPJ7rViAL6MWeEBhEgRzJ0yEd9I8N9aut8Y8ab+EKFJyRNMWZuUBwQ0A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-openharmony-arm64@1.0.0-beta.52':
     resolution: {integrity: sha512-1BNQW8u4ro8bsN1+tgKENJiqmvc+WfuaUhXzMImOVSMw28pkBKdfZtX2qJPADV3terx+vNJtlsgSGeb3+W6Jiw==}
@@ -728,11 +736,13 @@ packages:
   '@vue/shared@3.5.20':
     resolution: {integrity: sha512-SoRGP596KU/ig6TfgkCMbXkr4YJ91n/QSdMuqeP5r3hVIYA3CPHUBCc7Skak0EAKV+5lL4KyIh61VA/pK1CIAA==}
 
-  '@xsai-ext/providers@0.4.0':
-    resolution: {integrity: sha512-2qsum5D9FI5rdtHlb7uz/z5u/1aPyn8Qm5oL2ML2DlPY7joiLFxrjA5fsv9YSONrhxB3DDlJA/0a0gdQiiFNZQ==}
+  '@xsai/audio@1.0.0-beta.15':
+    resolution: {integrity: sha512-83e+JijqyFy+6aHsKLJA4z3LfDdY/zLaDEqQPFY8Lquw4swL0vr/pvwJwKGVY8gC1f9aamqGQ80++xEDxzqQXw==}
+    engines: {node: '>=26'}
 
-  '@xsai/shared@0.4.0':
-    resolution: {integrity: sha512-RUkHutaib4/LvwdFT59Vtbq9Nycjr273ehuSVVs8NXH5BmqRk4+QwC+Ioyw282cuQAUQd1ESVqMNxY4f4DtV/Q==}
+  '@xsai/shared@1.0.0-beta.15':
+    resolution: {integrity: sha512-BgGRxgXA0wDXHLXE3Uph1GtNxX3vp7asjF7VXlO3cVDGDlTv1XSphj6sxK9sx/fLqI3oGbWGF7MWwS/nlpY+og==}
+    engines: {node: '>=26'}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -2538,11 +2548,11 @@ snapshots:
 
   '@vue/shared@3.5.20': {}
 
-  '@xsai-ext/providers@0.4.0':
+  '@xsai/audio@1.0.0-beta.15':
     dependencies:
-      '@xsai/shared': 0.4.0
+      '@xsai/shared': 1.0.0-beta.15
 
-  '@xsai/shared@0.4.0': {}
+  '@xsai/shared@1.0.0-beta.15': {}
 
   acorn-jsx@5.3.2(acorn@8.15.0):
     dependencies:

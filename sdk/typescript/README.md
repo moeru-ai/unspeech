@@ -26,23 +26,21 @@ const voices = await listVoices(
 
 ### Speech synthesis
 
-For general purpose `/audio/speech` requests, `@xsai/generate-speech` or xsAI can be used as it's compatible:
-
-```bash
-npm i @xsai/generate-speech
-```
+For general purpose `/audio/speech` requests, `unspeech.speech()` returns an `@xsai/audio` v1 `SpeechModel`:
 
 ```ts
-import { generateSpeech } from '@xsai/generate-speech'
 import { createUnSpeech } from 'unspeech'
 
 const unspeech = createUnSpeech('YOUR_EXTERNAL_PROVIDER_API_KEY', 'http://localhost:5933/v1/')
-const speech = await generateSpeech({
-  ...unspeech.speech('elevenlabs/eleven_multilingual_v2'),
+const model = unspeech.speech('elevenlabs/eleven_multilingual_v2')
+const response = await model({
   input: 'Hello, World!',
   voice: '9BWtsMINqrJLrRacOk9x',
 })
+const audio = await response.blob()
 ```
+
+Provider-specific options passed as the second argument of `speech()` are sent under `extra_body`; output format and speed follow xsAI's `providerOptions.speech` (`outputFormat`, `speed`).
 
 For the other providers, you can import them as needed
 

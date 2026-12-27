@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 /** @see {@link https://elevenlabs.io/docs/api-reference/text-to-speech/convert#request} */
 export interface UnElevenLabsOptions {
@@ -151,7 +150,7 @@ export function createUnElevenLabs(apiKey: string, baseURL = 'http://localhost:5
     'eleven_english_sts_v2' | 'eleven_flash_v2' | 'eleven_flash_v2_5' | 'eleven_multilingual_sts_v2' | 'eleven_multilingual_v2',
     UnElevenLabsOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -163,24 +162,25 @@ export function createUnElevenLabs(apiKey: string, baseURL = 'http://localhost:5
     UnElevenLabsOptions
   > = {
     voice: (options) => {
-      if (baseURL.endsWith('v1/')) {
-        baseURL = baseURL.slice(0, -3)
+      let adjustedBaseURL = baseURL
+      if (adjustedBaseURL.endsWith('v1/')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -3)
       }
-      else if (baseURL.endsWith('v1')) {
-        baseURL = baseURL.slice(0, -2)
+      else if (adjustedBaseURL.endsWith('v1')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -2)
       }
 
       return {
         query: 'provider=elevenlabs',
         ...(options ? toUnSpeechOptions(options) : {}),
         apiKey,
-        baseURL,
+        baseURL: adjustedBaseURL,
       }
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }
