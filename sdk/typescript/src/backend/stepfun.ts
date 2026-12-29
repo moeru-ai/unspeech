@@ -30,7 +30,7 @@ export interface UnStepfunOptions {
   /**
    * Voice labels for `step-tts-2` and `step-tts-mini`.
    *
-   * Not supported by `stepaudio-2.5-tts`; use `instruction` instead.
+   * Not supported by `stepaudio-3-tts` or `stepaudio-2.5-tts`. Use `instruction` instead.
    */
   voiceLabel?: {
     language?: '粤语' | '四川话' | '日语' | string
@@ -38,7 +38,8 @@ export interface UnStepfunOptions {
     style?: string
   }
   /**
-   * Global natural-language guidance for `stepaudio-2.5-tts`.
+   * Global natural-language guidance for `stepaudio-3-tts` (up to 500 characters)
+   * and `stepaudio-2.5-tts` (up to 200 characters).
    */
   instruction?: string
   /**
@@ -52,6 +53,12 @@ export interface UnStepfunOptions {
   }
   streamFormat?: 'audio' | 'sse'
   markdownFilter?: boolean
+  /**
+   * Text normalization strategy. `enhanced` reads numbers, units, and symbols more carefully.
+   *
+   * @default 'standard'
+   */
+  textNormalization?: 'standard' | 'enhanced'
 }
 
 function toUnSpeechOptions(options: UnStepfunOptions): UnSpeechOptions {
@@ -68,7 +75,7 @@ function toUnSpeechOptions(options: UnStepfunOptions): UnSpeechOptions {
  */
 export function createUnStepfun(apiKey: string, baseURL = 'http://localhost:5933/v1/') {
   const speechProvider: SpeechProviderWithExtraOptions<
-    'stepfun/stepaudio-2.5-tts' | 'stepfun/step-tts-2' | 'stepfun/step-tts-mini' | `stepfun/${string}`,
+    'stepfun/stepaudio-3-tts' | 'stepfun/stepaudio-2.5-tts' | 'stepfun/step-tts-2' | 'stepfun/step-tts-mini' | `stepfun/${string}`,
     UnStepfunOptions
   > = {
     speech: (model, options) => createSpeechModel({

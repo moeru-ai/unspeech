@@ -73,24 +73,54 @@ func TestBuildSpeechRequestOmitsLanguageByDefault(t *testing.T) {
 	}
 }
 
-func TestBuildSpeechRequestRejectsStepAudio25VoiceLabel(t *testing.T) {
+func TestBuildSpeechRequestForStepAudio3(t *testing.T) {
 	t.Parallel()
 
-	_, err := buildSpeechRequest(types.SpeechRequestOptions{
+	req, err := buildSpeechRequest(types.SpeechRequestOptions{
 		OpenAISpeechRequestOptions: types.OpenAISpeechRequestOptions{
-			Input: "hello",
-			Voice: "cixingnansheng",
+			Input: "（笑）你好",
+			Voice: "nuanxinlizi",
 			ExtraBody: map[string]any{
-				"voice_label": map[string]any{"emotion": "高兴"},
+				"instruction":        "语气轻快，带着笑意",
+				"text_normalization": "enhanced",
 			},
 		},
-		Model: modelStepAudio25TTS,
+		Model: modelStepAudio3TTS,
 	})
-	if err == nil {
-		t.Fatal("buildSpeechRequest returned nil error")
+	if err != nil {
+		t.Fatalf("buildSpeechRequest returned error: %v", err)
 	}
-	if !strings.Contains(err.Error(), "does not support voice_label") {
-		t.Fatalf("error = %q", err.Error())
+	if req.Model != modelStepAudio3TTS {
+		t.Fatalf("Model = %q, want %q", req.Model, modelStepAudio3TTS)
+	}
+	if req.Instruction != "语气轻快，带着笑意" {
+		t.Fatalf("Instruction = %q", req.Instruction)
+	}
+	if req.TextNormalization != "enhanced" {
+		t.Fatalf("TextNormalization = %q, want enhanced", req.TextNormalization)
+	}
+}
+
+func TestBuildSpeechRequestRejectsVoiceLabelForInstructionModels(t *testing.T) {
+	t.Parallel()
+
+	for _, model := range []string{modelStepAudio3TTS, modelStepAudio25TTS} {
+		_, err := buildSpeechRequest(types.SpeechRequestOptions{
+			OpenAISpeechRequestOptions: types.OpenAISpeechRequestOptions{
+				Input: "hello",
+				Voice: "cixingnansheng",
+				ExtraBody: map[string]any{
+					"voice_label": map[string]any{"emotion": "高兴"},
+				},
+			},
+			Model: model,
+		})
+		if err == nil {
+			t.Fatalf("%s: buildSpeechRequest returned nil error", model)
+		}
+		if !strings.Contains(err.Error(), "does not support voice_label") {
+			t.Fatalf("%s: error = %q", model, err.Error())
+		}
 	}
 }
 

@@ -22,6 +22,9 @@ const (
 	maxInputLength       = 1000
 )
 
+// instructionModels take a natural-language `instruction` and reject `voice_label`.
+var instructionModels = []string{modelStepAudio3TTS, modelStepAudio25TTS}
+
 type speechRequest struct {
 	Model            string         `json:"model"`
 	Input            string         `json:"input"`
@@ -36,6 +39,8 @@ type speechRequest struct {
 	PronunciationMap map[string]any `json:"pronunciation_map,omitempty"`
 	StreamFormat     string         `json:"stream_format,omitempty"`
 	MarkdownFilter   *bool          `json:"markdown_filter,omitempty"`
+	// TextNormalization is `standard` (default) or `enhanced`.
+	TextNormalization string `json:"text_normalization,omitempty"`
 }
 
 func HandleSpeech(c echo.Context, options mo.Option[types.SpeechRequestOptions]) mo.Result[any] {
@@ -151,15 +156,15 @@ func buildSpeechRequest(opt types.SpeechRequestOptions) (speechRequest, error) {
 		body.Volume = volume
 	}
 	if voiceLabel := utils.GetByJSONPath[map[string]any](extra, "{ .voice_label }"); voiceLabel != nil {
-		if opt.Model == modelStepAudio25TTS {
-			return body, apierrors.NewErrBadRequest().WithDetail("stepaudio-2.5-tts does not support voice_label; use instruction or inline parentheses prompts")
+		if supportsInstruction(opt.Model) {
+			return body, apierrors.NewErrBadRequest().WithDetail(opt.Model + " does not support voice_label; use instruction or inline parentheses prompts")
 		}
 
 		body.VoiceLabel = voiceLabel
 	}
 	if instruction := utils.GetByJSONPath[string](extra, "{ .instruction }"); instruction != "" {
-		if opt.Model != modelStepAudio25TTS {
-			return body, apierrors.NewErrBadRequest().WithDetail("stepfun instruction is only supported by stepaudio-2.5-tts")
+		if !supportsInstruction(opt.Model) {
+			return body, apierrors.NewErrBadRequest().WithDetail("stepfun instruction is only supported by stepaudio-3-tts and stepaudio-2.5-tts")
 		}
 
 		body.Instruction = instruction
@@ -176,8 +181,18 @@ func buildSpeechRequest(opt types.SpeechRequestOptions) (speechRequest, error) {
 	if markdownFilter := utils.GetByJSONPath[*bool](extra, "{ .markdown_filter }"); markdownFilter != nil {
 		body.MarkdownFilter = markdownFilter
 	}
+	if textNormalization := utils.GetByJSONPath[string](extra, "{ .text_normalization }"); textNormalization != "" {
+		body.TextNormalization = textNormalization
+	}
 
 	return body, nil
+}
+
+// supportsInstruction reports whether the model takes `instruction` in place
+// of `voice_label`. StepFun rejects `voice_label` for these models.
+// https://platform.stepfun.com/docs/zh/api-reference/audio/create-audio
+func supportsInstruction(model string) bool {
+	return lo.Contains(instructionModels, model)
 }
 
 func contentTypeForFormat(format string) string {
