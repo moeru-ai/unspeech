@@ -6,7 +6,7 @@
 
 unSpeech lets you use various online TTS with OpenAI-compatible API.
 
-- [OpenAI](https://platform.openai.com/docs/api-reference/audio/createSpeech)
+- [OpenAI Realtime](https://developers.openai.com/api/docs/guides/text-to-speech#generate-speech-with-realtime)
 - [Microsoft / Azure AI Speech service](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech)
 - [Deepgram](https://developers.deepgram.com/docs/tts-rest)
 - [Alibaba Cloud Model Studio / 阿里云百炼 / CosyVoice](https://www.alibabacloud.com/en/product/modelstudio)
@@ -22,7 +22,18 @@ unSpeech lets you use various online TTS with OpenAI-compatible API.
 
 You can use unSpeech with most OpenAI clients.
 
-The `model` parameter should be provider + model, e.g. `openai/tts-1-hd`, `elevenlabs/eleven_multilingual_v2`.
+The `model` parameter should be provider + model, e.g. `openai/gpt-realtime-2.1-mini`, `elevenlabs/eleven_multilingual_v2`.
+
+### OpenAI
+
+OpenAI shuts down `tts-1`, `tts-1-hd`, and `gpt-4o-mini-tts` on 2027-01-06. Their replacement, `gpt-realtime-2.1-mini`, only runs on the Realtime API. unSpeech keeps the `/v1/audio/speech` request shape and calls Realtime for you.
+
+- `openai/tts-1`, `openai/tts-1-hd`, and `openai/gpt-4o-mini-tts` (with its dated snapshots) use `gpt-realtime-2.1-mini`. Other model names go to Realtime as they are.
+- `response_format` accepts `wav` (the default) and `pcm` (24 kHz, 16-bit, mono, streamed). Other formats return an error.
+- `voice` accepts `alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`, `marin`, and `cedar`. `fable`, `nova`, and `onyx` return an error.
+- `speed` accepts 0.25 to 1.5.
+- `instructions` sets the voice style.
+- The model reads the text, but it can change words. OpenAI notes this in its guide.
 
 The `Authorization` header is auto-converted to the vendor's corresponding auth method, such as `xi-api-key`.
 
