@@ -71,36 +71,66 @@ var (
 		{Code: "cy-GB", Title: "Welsh"},
 	}
 
-	// Text to speech - OpenAI API
-	// https://platform.openai.com/docs/guides/text-to-speech#supported-output-formats
+	// Realtime returns PCM16 at 24 kHz, so this backend returns it raw or in a
+	// WAV header. See responseFormatContentTypes in speech.go.
 	formats = []types.VoiceFormat{
-		{Name: "MP3", Extension: ".mp3", MimeType: "audio/mpeg"},
-		{Name: "Opus", Extension: ".opus", MimeType: "audio/opus"},
-		{Name: "AAC", Extension: ".aac", MimeType: "audio/aac"},
-		{Name: "FLAC", Extension: ".flac", MimeType: "audio/flac"},
-		{Name: "WAV", Extension: ".wav", MimeType: "audio/wav"},
-		{Name: "PCM", Extension: ".pcm", MimeType: "audio/pcm"},
+		{Name: "WAV", Extension: ".wav", MimeType: "audio/wav", SampleRate: realtimeSampleRate, Bitrate: realtimeBitDepth, FormatCode: string(responseFormatWAV)},
+		{Name: "PCM", Extension: ".pcm", MimeType: "audio/pcm", SampleRate: realtimeSampleRate, Bitrate: realtimeBitDepth, FormatCode: string(responseFormatPCM)},
 	}
 
-	voiceIDs = []struct{ ID, Name string }{
-		{"alloy", "Alloy"},
-		{"ash", "Ash"},
-		{"coral", "Coral"},
-		{"echo", "Echo"},
-		{"fable", "Fable"},
-		{"onyx", "Onyx"},
-		{"nova", "Nova"},
-		{"sage", "Sage"},
-		{"shimmer", "Shimmer"},
+	// Built-in Realtime voices.
+	// https://developers.openai.com/api/docs/guides/realtime-conversations#voice-options
+	// Only the voices that the Speech API guide plays have a preview clip.
+	realtimeVoices = []struct {
+		ID, Name   string
+		HasPreview bool
+	}{
+		{"alloy", "Alloy", true},
+		{"ash", "Ash", true},
+		{"ballad", "Ballad", false},
+		{"coral", "Coral", true},
+		{"echo", "Echo", true},
+		{"sage", "Sage", true},
+		{"shimmer", "Shimmer", true},
+		{"verse", "Verse", false},
+		{"marin", "Marin", false},
+		{"cedar", "Cedar", false},
+	}
+
+	// speechOnlyVoiceIDs worked on tts-1 and tts-1-hd but not on Realtime.
+	// https://developers.openai.com/api/docs/guides/text-to-speech#voice-options
+	speechOnlyVoiceIDs = []string{"fable", "nova", "onyx"}
+
+	// compatibleModels lists the Realtime model and the Speech API model names
+	// that this backend maps to it.
+	compatibleModels = []string{
+		realtimeSpeechModel,
+		"tts-1",
+		"tts-1-hd",
+		"gpt-4o-mini-tts",
 	}
 )
 
-// ListVoices returns the static list of OpenAI TTS voices.
-// OpenAI's TTS voice catalog is not fetched from an API — it's documented static data,
+func realtimeVoiceIDList() []string {
+	ids := make([]string, len(realtimeVoices))
+	for i, v := range realtimeVoices {
+		ids[i] = v.ID
+	}
+
+	return ids
+}
+
+// ListVoices returns the static list of OpenAI Realtime voices.
+// OpenAI's voice catalog is not fetched from an API — it's documented static data,
 // so this function is credential-free and always succeeds.
 func ListVoices(_ context.Context) ([]types.Voice, error) {
-	voices := make([]types.Voice, len(voiceIDs))
-	for i, v := range voiceIDs {
+	voices := make([]types.Voice, len(realtimeVoices))
+	for i, v := range realtimeVoices {
+		previewURL := ""
+		if v.HasPreview {
+			previewURL = "https://cdn.openai.com/API/docs/audio/" + v.ID + ".wav"
+		}
+
 		voices[i] = types.Voice{
 			ID:                v.ID,
 			Name:              v.Name,
@@ -109,9 +139,9 @@ func ListVoices(_ context.Context) ([]types.Voice, error) {
 			Tags:              make([]string, 0),
 			Languages:         languages,
 			Formats:           formats,
-			CompatibleModels:  []string{"tts-1", "tts-1-hd"},
+			CompatibleModels:  compatibleModels,
 			PredefinedOptions: nil,
-			PreviewAudioURL:   "https://cdn.openai.com/API/docs/audio/" + v.ID + ".wav",
+			PreviewAudioURL:   previewURL,
 		}
 	}
 
