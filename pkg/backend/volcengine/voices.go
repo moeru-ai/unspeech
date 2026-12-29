@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"sync"
 
 	"github.com/labstack/echo/v4"
 	"github.com/moeru-ai/unspeech/pkg/apierrors"
@@ -119,6 +120,35 @@ func ListVoices(_ context.Context, modelFilter string) ([]types.Voice, error) {
 	}
 
 	return voices, nil
+}
+
+// catalogResourceIDs maps each voice in the embedded catalog to its first
+// compatible resource, for example seed-tts-1.0 or seed-tts-2.0.
+var catalogResourceIDs = sync.OnceValue(func() map[string]string { //nolint:gochecknoglobals
+	var voicesData VoicesResponse
+
+	err := json.Unmarshal([]byte(voicesJSON), &voicesData)
+	if err != nil {
+		return map[string]string{}
+	}
+
+	resourceIDs := make(map[string]string, len(voicesData.Data.ResourcePacks))
+
+	for _, voice := range voicesData.Data.ResourcePacks {
+		if len(voice.CompatibleModels) > 0 {
+			resourceIDs[voice.Code] = voice.CompatibleModels[0]
+		}
+	}
+
+	return resourceIDs
+})
+
+// catalogResourceID returns the resource that the voice needs, when the
+// voice is in the embedded catalog.
+func catalogResourceID(voice string) (string, bool) {
+	resourceID, ok := catalogResourceIDs()[voice]
+
+	return resourceID, ok
 }
 
 func containsString(haystack []string, needle string) bool {
