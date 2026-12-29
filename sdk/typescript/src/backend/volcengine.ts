@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 export interface UnVolcengineOptions {
   app?: {
@@ -135,7 +134,7 @@ export function createUnVolcengine(apiKey: string, baseURL = 'http://localhost:5
     'volcengine/v1',
     UnVolcengineOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -143,28 +142,27 @@ export function createUnVolcengine(apiKey: string, baseURL = 'http://localhost:5
     }),
   }
 
-  const voiceProvider: VoiceProviderWithExtraOptions<
-    UnVolcengineOptions
-  > = {
+  const voiceProvider: VoiceProviderWithExtraOptions<UnVolcengineOptions> = {
     voice: (options) => {
-      if (baseURL.endsWith('v1/')) {
-        baseURL = baseURL.slice(0, -3)
+      let adjustedBaseURL = baseURL
+      if (adjustedBaseURL.endsWith('v1/')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -3)
       }
-      else if (baseURL.endsWith('v1')) {
-        baseURL = baseURL.slice(0, -2)
+      else if (adjustedBaseURL.endsWith('v1')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -2)
       }
 
       return {
         query: 'provider=volcengine',
         ...(options ? toUnSpeechOptions(options) : {}),
         apiKey,
-        baseURL,
+        baseURL: adjustedBaseURL,
       }
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

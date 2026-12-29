@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 export interface UnAlibabaCloudOptions {
   /**
@@ -62,7 +61,7 @@ export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost
     'alibaba/v1',
     UnAlibabaCloudOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -72,9 +71,7 @@ export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost
     }),
   }
 
-  const voiceProvider: VoiceProviderWithExtraOptions<
-    UnAlibabaCloudOptions
-  > = {
+  const voiceProvider: VoiceProviderWithExtraOptions<UnAlibabaCloudOptions> = {
     voice: (options) => {
       let adjustedBaseURL = baseURL
       if (adjustedBaseURL.endsWith('v1/')) {
@@ -93,8 +90,8 @@ export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

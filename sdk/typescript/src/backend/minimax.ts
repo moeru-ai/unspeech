@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 /**
  * MiniMax TTS API options
@@ -110,7 +109,7 @@ export function createUnMinimax(apiKey: string, baseURL = 'http://localhost:5933
     `minimax/${MinimaxModel}`,
     UnMinimaxOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -139,8 +138,8 @@ export function createUnMinimax(apiKey: string, baseURL = 'http://localhost:5933
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

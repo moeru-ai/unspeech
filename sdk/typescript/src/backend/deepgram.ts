@@ -1,8 +1,7 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
+import { createSpeechModel } from '../utils/speech-model'
 
 /** @see {@link https://developers.deepgram.com/docs/text-to-speech} */
 export interface UnDeepgramOptions {}
@@ -25,34 +24,33 @@ export function createUnDeepgram(apiKey: string, baseURL = 'http://localhost:593
     `deepgram/${string}` | string,
     UnDeepgramOptions
   > = {
-    speech: (model, _options) => ({
+    speech: (model, _options) => createSpeechModel({
       apiKey,
       baseURL,
       model: model.startsWith('deepgram/') ? model : `deepgram/${model}`,
     }),
   }
 
-  const voiceProvider: VoiceProviderWithExtraOptions<
-    UnDeepgramOptions
-  > = {
+  const voiceProvider: VoiceProviderWithExtraOptions<UnDeepgramOptions> = {
     voice: (_options) => {
-      if (baseURL.endsWith('v1/')) {
-        baseURL = baseURL.slice(0, -3)
+      let adjustedBaseURL = baseURL
+      if (adjustedBaseURL.endsWith('v1/')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -3)
       }
-      else if (baseURL.endsWith('v1')) {
-        baseURL = baseURL.slice(0, -2)
+      else if (adjustedBaseURL.endsWith('v1')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -2)
       }
 
       return {
         query: 'provider=deepgram',
         apiKey,
-        baseURL,
+        baseURL: adjustedBaseURL,
       }
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

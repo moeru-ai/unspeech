@@ -1,9 +1,8 @@
-import type { SpeechProviderWithExtraOptions } from '@xsai-ext/providers/utils'
-
 import type { UnSpeechOptions, VoiceProviderWithExtraOptions } from '../types'
+import type { SpeechProviderWithExtraOptions } from '../types/speech'
 
-import { merge } from '@xsai-ext/providers/utils'
-import { objCamelToSnake } from '@xsai/shared'
+import { objCamelToSnake } from '../utils/http'
+import { createSpeechModel } from '../utils/speech-model'
 
 /** @see {@link https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech} */
 export interface UnFishAudioOptions {
@@ -88,7 +87,7 @@ export function createUnFishAudio(apiKey: string, baseURL = 'http://localhost:59
     'fishaudio/s1' | 'fishaudio/s2-pro' | 'fishaudio/s2.1-pro' | 'fishaudio/s2.1-pro-free' | `fishaudio/${string}`,
     UnFishAudioOptions
   > = {
-    speech: (model, options) => ({
+    speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
@@ -96,28 +95,27 @@ export function createUnFishAudio(apiKey: string, baseURL = 'http://localhost:59
     }),
   }
 
-  const voiceProvider: VoiceProviderWithExtraOptions<
-    UnFishAudioOptions
-  > = {
+  const voiceProvider: VoiceProviderWithExtraOptions<UnFishAudioOptions> = {
     voice: (options) => {
-      if (baseURL.endsWith('v1/')) {
-        baseURL = baseURL.slice(0, -3)
+      let adjustedBaseURL = baseURL
+      if (adjustedBaseURL.endsWith('v1/')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -3)
       }
-      else if (baseURL.endsWith('v1')) {
-        baseURL = baseURL.slice(0, -2)
+      else if (adjustedBaseURL.endsWith('v1')) {
+        adjustedBaseURL = adjustedBaseURL.slice(0, -2)
       }
 
       return {
         query: 'provider=fishaudio',
         ...(options ? toUnSpeechOptions(options) : {}),
         apiKey,
-        baseURL,
+        baseURL: adjustedBaseURL,
       }
     },
   }
 
-  return merge(
-    speechProvider,
-    voiceProvider,
-  )
+  return {
+    ...speechProvider,
+    ...voiceProvider,
+  }
 }

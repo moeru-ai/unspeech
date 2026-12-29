@@ -1,15 +1,15 @@
-import type { CommonRequestOptions } from '@xsai/shared'
-
 import type { Voice } from '../types/voice'
-
-import { requestHeaders, requestURL } from '@xsai/shared'
+import type { StringFetch } from './http'
 
 import { UnSpeechAPIError } from './generate-speech-response'
+import { requestHeaders, requestURL } from './http'
 
-type StringFetch = (input: string, init: RequestInit) => Promise<Response>
-
-export interface ListVoicesOptions extends Omit<CommonRequestOptions, 'fetch' | 'model'> {
+export interface ListVoicesOptions {
+  abortSignal?: AbortSignal
+  apiKey?: string
+  baseURL: string | URL
   fetch?: StringFetch | typeof globalThis.fetch
+  headers?: Headers | Record<string, string | undefined>
   query?: string
 }
 
@@ -24,7 +24,7 @@ export interface ListVoicesResponse {
 export async function listVoices(options: ListVoicesOptions): Promise<Voice[]> {
   const fetchImpl = options.fetch ?? globalThis.fetch
   const response = await fetchImpl(requestURL(options.query ? `api/voices?${options.query}` : 'api/voices', options.baseURL).toString(), {
-    headers: requestHeaders({ ...options.headers }, options.apiKey),
+    headers: requestHeaders(options.headers, options.apiKey),
     method: 'GET',
     signal: options.abortSignal,
   })
