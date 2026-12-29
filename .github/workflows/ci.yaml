@@ -39,6 +39,11 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
+          # NOTICE:
+          # A new golangci-lint release can rename a linter (exhaustruct became exhaustruct_v5 in v2.16.0).
+          # `default: all` then enables the renamed linter and main fails without a code change.
+          # Pin the version and bump it on purpose.
+          version: v2.16.0
           # Optional: golangci-lint command line arguments.
           args: --timeout=10m
 
