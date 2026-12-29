@@ -265,14 +265,16 @@ func TestHandleStreamingSpeechWritesEachChunkBeforeUpstreamCompletes(t *testing.
 	case <-recorder.wrote:
 	case <-time.After(500 * time.Millisecond):
 		close(releaseFinalChunk)
-		<-resultDone
-		t.Fatal("first audio chunk was buffered until the upstream response completed")
+
+		handlerErr := <-resultDone
+		t.Fatalf("first audio chunk was buffered until the upstream response completed (handler error: %v)", handlerErr)
 	}
 
 	if got := recorder.Body.Bytes(); string(got) != string([]byte{0x01, 0x02}) {
 		close(releaseFinalChunk)
-		<-resultDone
-		t.Fatalf("first streamed chunk = %v, want [1 2]", got)
+
+		handlerErr := <-resultDone
+		t.Fatalf("first streamed chunk = %v, want [1 2] (handler error: %v)", got, handlerErr)
 	}
 
 	close(releaseFinalChunk)
