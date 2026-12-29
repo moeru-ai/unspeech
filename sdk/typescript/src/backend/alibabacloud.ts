@@ -57,16 +57,16 @@ export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost
   }
 
   const speechProvider: SpeechProviderWithExtraOptions<
-    /** @see https://help.aliyun.com/document_detail/451271.html */
-    'alibaba/v1',
+    /** @see https://help.aliyun.com/zh/model-studio/text-to-speech */
+    'cosyvoice-v3-flash' | 'cosyvoice-v3-plus' | 'cosyvoice-v2' | `cosyvoice-${string}`,
     UnAlibabaCloudOptions
   > = {
     speech: (model, options) => createSpeechModel({
       ...(options ? toUnSpeechOptions(options) : {}),
       apiKey,
       baseURL,
-      // Model is used directly, e.g., "sifeng"
-      // The backend prepends the necessary task group/task/function info
+      // Pass the CosyVoice model name, for example "cosyvoice-v3-flash".
+      // The backend adds the task group, task, and function fields.
       model: `alibaba/${model}`,
     }),
   }

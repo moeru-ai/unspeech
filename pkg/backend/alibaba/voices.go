@@ -9,6 +9,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/moeru-ai/unspeech/pkg/apierrors"
 	"github.com/moeru-ai/unspeech/pkg/backend/types"
+	"github.com/samber/lo"
 	"github.com/samber/mo"
 )
 
@@ -17,15 +18,21 @@ var (
 	voicesJSON string
 )
 
+// VoicesResponseItem is one system voice from the CosyVoice voice list.
+// https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list
 type VoicesResponseItem struct {
-	Name            string   `json:"name"`
+	Name  string `json:"name"`
+	Voice string `json:"voice"`
+	// Models lists the CosyVoice models that accept this voice.
+	Models    []string `json:"models"`
+	Scenarios []string `json:"scenarios"`
+	Trait     string   `json:"trait"`
+	Age       string   `json:"age"`
+	Languages []string `json:"languages"`
+	// Instruct reports whether the voice accepts an instruction for emotion or dialect.
+	Instruct        bool     `json:"instruct"`
 	PreviewAudioURL string   `json:"preview_audio_url"`
-	Model           string   `json:"model"`
-	Voice           string   `json:"voice"`
-	Scenarios       []string `json:"scenarios"`
-	Language        string   `json:"language"`
-	Bitrate         string   `json:"bitrate"`
-	Format          string   `json:"format"`
+	Regions         []string `json:"regions"`
 }
 
 // ListVoices returns Alibaba's static voice catalogue embedded at build time.
@@ -44,9 +51,12 @@ func ListVoices(_ context.Context) ([]types.Voice, error) {
 		voices = append(voices, types.Voice{
 			ID:          voice.Voice,
 			Name:        voice.Name,
-			Description: voice.Name,
+			Description: voice.Trait,
 			Labels: map[string]any{
 				"tailoredScenarios": voice.Scenarios,
+				"age":               voice.Age,
+				"instruct":          voice.Instruct,
+				"regions":           voice.Regions,
 			},
 			Tags: make([]string, 0),
 			Formats: []types.VoiceFormat{
@@ -70,14 +80,11 @@ func ListVoices(_ context.Context) ([]types.Voice, error) {
 				{Name: "WAV", Extension: ".wav", MimeType: "audio/wav", SampleRate: 44100, Bitrate: 16, FormatCode: "wav"}, //nolint:mnd
 				{Name: "WAV", Extension: ".wav", MimeType: "audio/wav", SampleRate: 48000, Bitrate: 16, FormatCode: "wav"}, //nolint:mnd
 			},
-			CompatibleModels: []string{voice.Model},
+			CompatibleModels: voice.Models,
 			PreviewAudioURL:  voice.PreviewAudioURL,
-			Languages: []types.VoiceLanguage{
-				{
-					Title: voice.Language,
-					Code:  voice.Language,
-				},
-			},
+			Languages: lo.Map(voice.Languages, func(language string, _ int) types.VoiceLanguage {
+				return types.VoiceLanguage{Title: language, Code: language}
+			}),
 		})
 	}
 
