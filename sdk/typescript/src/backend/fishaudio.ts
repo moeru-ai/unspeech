@@ -84,7 +84,7 @@ function toUnSpeechOptions(options: UnFishAudioOptions): UnSpeechOptions {
 export function createUnFishAudio(apiKey: string, baseURL = 'http://localhost:5933/v1/') {
   const speechProvider: SpeechProviderWithExtraOptions<
     /** @see {@link https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech} */
-    'fishaudio/s1' | 'fishaudio/s2-pro' | 'fishaudio/s2.1-pro' | 'fishaudio/s2.1-pro-free' | `fishaudio/${string}`,
+    'fishaudio/s1' | 'fishaudio/s2-pro' | 'fishaudio/s2.1-pro' | 'fishaudio/s2.1-pro-free' | 'fishaudio/s3-pro' | 'fishaudio/s3-pro-free' | 'fishaudio/drama-3' | `fishaudio/${string}`,
     UnFishAudioOptions
   > = {
     speech: (model, options) => createSpeechModel({

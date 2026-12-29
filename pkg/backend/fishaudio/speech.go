@@ -127,6 +127,8 @@ func HandleSpeech(c echo.Context, options mo.Option[types.SpeechRequestOptions])
 // modelForRequest resolves the `model` header value. An empty model (request
 // sent as bare "fishaudio" without a "/<model>" suffix) falls back to s1 so
 // the header is always explicit instead of relying on upstream defaults.
+// Fish Audio itself falls back to s3-pro, so sending s1 keeps the behavior of
+// existing callers.
 func modelForRequest(model string) string {
 	if model == "" {
 		return modelS1

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"testing"
 )
 
@@ -51,7 +52,7 @@ func TestMapVoice(t *testing.T) {
 	if voice.Labels["author"] != "Author" {
 		t.Fatalf("Labels[author] = %v", voice.Labels["author"])
 	}
-	if len(voice.CompatibleModels) != 4 {
+	if !slices.Equal(voice.CompatibleModels, []string{"s1", "s2-pro", "s2.1-pro", "s2.1-pro-free", "s3-pro", "s3-pro-free", "drama-3"}) {
 		t.Fatalf("CompatibleModels = %+v", voice.CompatibleModels)
 	}
 }

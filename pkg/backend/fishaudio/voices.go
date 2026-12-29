@@ -28,9 +28,20 @@ const (
 	modelS2Pro     = "s2-pro"
 	modelS21Pro    = "s2.1-pro"
 	modelS21ProFre = "s2.1-pro-free"
+	modelS3Pro     = "s3-pro"
+	modelS3ProFree = "s3-pro-free"
+	modelDrama3    = "drama-3"
 )
 
-var compatibleModels = []string{modelS1, modelS2Pro, modelS21Pro, modelS21ProFre}
+var compatibleModels = []string{
+	modelS1,
+	modelS2Pro,
+	modelS21Pro,
+	modelS21ProFre,
+	modelS3Pro,
+	modelS3ProFree,
+	modelDrama3,
+}
 
 // languageTitles maps Fish Audio's bare language codes to display titles.
 // Codes missing here fall back to the raw code.

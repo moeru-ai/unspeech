@@ -157,7 +157,10 @@ func TestModelForRequestFallsBackToS1(t *testing.T) {
 	if got := modelForRequest(""); got != modelS1 {
 		t.Fatalf("modelForRequest(\"\") = %q, want %q", got, modelS1)
 	}
-	if got := modelForRequest(modelS21Pro); got != modelS21Pro {
-		t.Fatalf("modelForRequest(%q) = %q", modelS21Pro, got)
+
+	for _, model := range []string{modelS21Pro, modelS3Pro, modelS3ProFree, modelDrama3} {
+		if got := modelForRequest(model); got != model {
+			t.Fatalf("modelForRequest(%q) = %q", model, got)
+		}
 	}
 }
