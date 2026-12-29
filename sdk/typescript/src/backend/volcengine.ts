@@ -130,8 +130,13 @@ export function createUnVolcengine(apiKey: string, baseURL = 'http://localhost:5
   }
 
   const speechProvider: SpeechProviderWithExtraOptions<
-    /** @see Currently, only v1 is available */
-    'volcengine/v1',
+    /**
+     * A V3 resource id selects the model version and billing, for example `seed-tts-2.0`.
+     * `volcengine/v1` picks the resource from the voice.
+     *
+     * @see https://www.volcengine.com/docs/6561/1598757
+     */
+    'seed-tts-2.0' | 'seed-tts-1.0' | 'seed-tts-1.0-concurr' | 'seed-icl-2.0' | 'seed-icl-1.0' | 'seed-icl-1.0-concurr' | 'volcengine/v1',
     UnVolcengineOptions
   > = {
     speech: (model, options) => createSpeechModel({
