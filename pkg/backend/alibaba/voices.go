@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/labstack/echo/v4"
@@ -35,9 +36,16 @@ type VoicesResponseItem struct {
 	Regions         []string `json:"regions"`
 }
 
+// regionLabels maps a region to its name in the regions column of the voice list.
+var regionLabels = map[string]string{ //nolint:gochecknoglobals
+	regionBeijing:   "华北2（北京）",
+	regionSingapore: "新加坡",
+}
+
 // ListVoices returns Alibaba's static voice catalogue embedded at build time.
 // No credentials are required because Alibaba does not expose a public voices/list API.
-func ListVoices(_ context.Context) ([]types.Voice, error) {
+// A non-empty region keeps only the voices offered in that region.
+func ListVoices(_ context.Context, region string) ([]types.Voice, error) {
 	var voicesResponse []VoicesResponseItem
 
 	err := json.Unmarshal([]byte(voicesJSON), &voicesResponse)
@@ -47,7 +55,22 @@ func ListVoices(_ context.Context) ([]types.Voice, error) {
 
 	voices := make([]types.Voice, 0, len(voicesResponse))
 
+	regionLabel := ""
+
+	if region != "" {
+		label, ok := regionLabels[region]
+		if !ok {
+			return nil, apierrors.NewErrBadRequest().WithDetail("unsupported alibaba region, use cn-beijing or ap-southeast-1")
+		}
+
+		regionLabel = label
+	}
+
 	for _, voice := range voicesResponse {
+		if regionLabel != "" && !lo.Contains(voice.Regions, regionLabel) {
+			continue
+		}
+
 		voices = append(voices, types.Voice{
 			ID:          voice.Voice,
 			Name:        voice.Name,
@@ -91,9 +114,19 @@ func ListVoices(_ context.Context) ([]types.Voice, error) {
 	return voices, nil
 }
 
-func HandleVoices(c echo.Context, _ mo.Option[types.VoicesRequestOptions]) mo.Result[any] {
-	voices, err := ListVoices(c.Request().Context())
+func HandleVoices(c echo.Context, options mo.Option[types.VoicesRequestOptions]) mo.Result[any] {
+	region := ""
+	if opts, ok := options.Get(); ok && opts.ExtraQuery != nil {
+		region = opts.ExtraQuery.Get("region")
+	}
+
+	voices, err := ListVoices(c.Request().Context(), region)
 	if err != nil {
+		var apiErr *apierrors.Error
+		if errors.As(err, &apiErr) {
+			return mo.Err[any](apiErr)
+		}
+
 		return mo.Err[any](apierrors.NewErrInternal().WithDetail(err.Error()).WithCaller())
 	}
 
