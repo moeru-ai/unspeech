@@ -128,6 +128,35 @@ type EventStructured[P any] struct {
 	Payload P                 `json:"payload"`
 }
 
+// Model Studio regions. An API key works only in the region that issued it.
+// Singapore is the region of the international console.
+// https://www.alibabacloud.com/help/en/model-studio/cosyvoice-websocket-api
+const (
+	regionBeijing   = "cn-beijing"
+	regionSingapore = "ap-southeast-1"
+)
+
+// regionEndpoints maps a region to its WebSocket inference endpoint. The map
+// keeps the URLs provider-owned, so callers pick a region and never a URL.
+var regionEndpoints = map[string]string{ //nolint:gochecknoglobals
+	regionBeijing:   "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+	regionSingapore: "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference",
+}
+
+// inferenceEndpoint returns the endpoint of the region. An empty region is Beijing.
+func inferenceEndpoint(region string) (string, error) {
+	if region == "" {
+		region = regionBeijing
+	}
+
+	endpoint, ok := regionEndpoints[region]
+	if !ok {
+		return "", apierrors.NewErrBadRequest().WithDetail("unsupported alibaba region, use cn-beijing or ap-southeast-1")
+	}
+
+	return endpoint, nil
+}
+
 func HandleSpeech(c echo.Context, options mo.Option[types.SpeechRequestOptions]) mo.Result[any] {
 	taskID := uuid.New().String()
 	headers := http.Header{}
@@ -135,7 +164,12 @@ func HandleSpeech(c echo.Context, options mo.Option[types.SpeechRequestOptions])
 	headers.Add("Authorization", strings.TrimPrefix(c.Request().Header.Get("Authorization"), "Bearer "))
 	headers.Add("X-DashScope-DataInspection", "enable") //nolint:canonicalheader
 
-	conn, resp, err := websocket.DefaultDialer.Dial("wss://dashscope.aliyuncs.com/api-ws/v1/inference", headers)
+	endpoint, endpointErr := inferenceEndpoint(utils.GetByJSONPath[string](options.MustGet().ExtraBody, "{ .region }"))
+	if endpointErr != nil {
+		return mo.Err[any](endpointErr)
+	}
+
+	conn, resp, err := websocket.DefaultDialer.Dial(endpoint, headers)
 	if err != nil {
 		if resp == nil {
 			return mo.Err[any](apierrors.NewErrBadGateway().WithDetail(err.Error()).WithCaller())

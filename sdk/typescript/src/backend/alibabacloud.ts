@@ -6,6 +6,13 @@ import { createSpeechModel } from '../utils/speech-model'
 
 export interface UnAlibabaCloudOptions {
   /**
+   * Model Studio region of the API key. `ap-southeast-1` (Singapore) is the
+   * international console. It offers only the `cosyvoice-v3` models.
+   * @default 'cn-beijing'
+   */
+  region?: 'cn-beijing' | 'ap-southeast-1'
+
+  /**
    * Speech pitch. Range: 0.5 to 2.0.
    * @default 1.0
    */
@@ -41,11 +48,12 @@ export interface UnAlibabaCloudOptions {
  */
 export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost:5933/v1/') {
   const toUnSpeechOptions = (options: UnAlibabaCloudOptions): UnSpeechOptions => {
-    const { pitch, rate, sampleRate, volume } = options
+    const { pitch, rate, region, sampleRate, volume } = options
 
     const extraBody: Record<string, unknown> = {
       pitch,
       rate,
+      region,
       sampleRate,
       volume,
     }
@@ -82,7 +90,7 @@ export function createUnAlibabaCloud(apiKey: string, baseURL = 'http://localhost
       }
 
       return {
-        query: 'provider=alibaba',
+        query: options?.region ? `provider=alibaba&region=${options.region}` : 'provider=alibaba',
         ...(options ? toUnSpeechOptions(options) : {}),
         apiKey,
         baseURL: adjustedBaseURL,

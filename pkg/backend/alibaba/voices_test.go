@@ -9,7 +9,7 @@ import (
 func TestListVoicesUsesCurrentCosyVoiceModels(t *testing.T) {
 	t.Parallel()
 
-	voices, err := ListVoices(context.Background())
+	voices, err := ListVoices(context.Background(), "")
 	if err != nil {
 		t.Fatalf("ListVoices returned error: %v", err)
 	}
@@ -47,7 +47,7 @@ func TestListVoicesUsesCurrentCosyVoiceModels(t *testing.T) {
 func TestListVoicesMergesModelsForOneVoice(t *testing.T) {
 	t.Parallel()
 
-	voices, err := ListVoices(context.Background())
+	voices, err := ListVoices(context.Background(), "")
 	if err != nil {
 		t.Fatalf("ListVoices returned error: %v", err)
 	}
@@ -69,4 +69,56 @@ func TestListVoicesMergesModelsForOneVoice(t *testing.T) {
 	}
 
 	t.Fatal("longanyang voice not found")
+}
+
+func TestListVoicesFiltersByRegion(t *testing.T) {
+	t.Parallel()
+
+	all, err := ListVoices(context.Background(), "")
+	if err != nil {
+		t.Fatalf("ListVoices returned error: %v", err)
+	}
+
+	singapore, err := ListVoices(context.Background(), regionSingapore)
+	if err != nil {
+		t.Fatalf("ListVoices returned error: %v", err)
+	}
+
+	if len(singapore) == 0 || len(singapore) >= len(all) {
+		t.Fatalf("singapore voices = %d, all voices = %d", len(singapore), len(all))
+	}
+
+	for _, voice := range singapore {
+		// Singapore offers only the cosyvoice-v3 models.
+		if slices.Contains(voice.CompatibleModels, "cosyvoice-v2") {
+			t.Fatalf("voice %q lists cosyvoice-v2, which Singapore does not offer", voice.ID)
+		}
+	}
+
+	_, err = ListVoices(context.Background(), "us-east-1")
+	if err == nil {
+		t.Fatal("ListVoices accepted an unknown region")
+	}
+}
+
+func TestInferenceEndpoint(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]string{
+		"":              "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+		regionBeijing:   "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+		regionSingapore: "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference",
+	}
+
+	for region, want := range cases {
+		got, err := inferenceEndpoint(region)
+		if err != nil || got != want {
+			t.Fatalf("inferenceEndpoint(%q) = %q, %v", region, got, err)
+		}
+	}
+
+	_, err := inferenceEndpoint("https://example.com")
+	if err == nil {
+		t.Fatal("inferenceEndpoint accepted an unknown region")
+	}
 }
