@@ -150,6 +150,7 @@ func TestResolveSpeechEndpoint(t *testing.T) {
 
 	tests := []struct {
 		name      string
+		header    string
 		extraBody map[string]any
 		want      string
 	}{
@@ -167,13 +168,30 @@ func TestResolveSpeechEndpoint(t *testing.T) {
 			extraBody: map[string]any{endpointProfileField: "step-plan"},
 			want:      stepPlanSpeechURL,
 		},
+		{
+			name:   "header profile selects the step plan endpoint",
+			header: "step-plan",
+			want:   stepPlanSpeechURL,
+		},
+		{
+			name:      "header profile wins over the body field",
+			header:    "default",
+			extraBody: map[string]any{endpointProfileField: "step-plan"},
+			want:      defaultSpeechURL,
+		},
+		{
+			name:      "blank header falls back to the body field",
+			header:    "  ",
+			extraBody: map[string]any{endpointProfileField: "step-plan"},
+			want:      stepPlanSpeechURL,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := resolveSpeechEndpoint(tt.extraBody)
+			got, err := resolveSpeechEndpoint(tt.header, tt.extraBody)
 			if err != nil {
 				t.Fatalf("resolveSpeechEndpoint returned error: %v", err)
 			}
@@ -187,13 +205,15 @@ func TestResolveSpeechEndpoint(t *testing.T) {
 func TestResolveSpeechEndpointRejectsUnknownProfile(t *testing.T) {
 	t.Parallel()
 
-	_, err := resolveSpeechEndpoint(map[string]any{
-		endpointProfileField: "custom-url",
-	})
-	if err == nil {
-		t.Fatal("resolveSpeechEndpoint returned nil error")
-	}
-	if !strings.Contains(err.Error(), "unsupported stepfun endpoint profile") {
-		t.Fatalf("error = %q", err.Error())
+	for _, header := range []string{"", "custom-url"} {
+		_, err := resolveSpeechEndpoint(header, map[string]any{
+			endpointProfileField: "custom-url",
+		})
+		if err == nil {
+			t.Fatalf("resolveSpeechEndpoint(%q) returned nil error", header)
+		}
+		if !strings.Contains(err.Error(), "unsupported stepfun endpoint profile") {
+			t.Fatalf("error = %q", err.Error())
+		}
 	}
 }
