@@ -11,6 +11,9 @@ export interface UnStepfunOptions {
    * Use `step-plan` for requests covered by a Step Plan subscription. Omit
    * this option, or use `default`, for StepFun's default speech endpoint.
    *
+   * A gateway can set the `X-Unspeech-Stepfun-Endpoint-Profile` header on one
+   * upstream instead. The header wins over this option.
+   *
    * @default 'default'
    */
   endpointProfile?: 'default' | 'step-plan'
